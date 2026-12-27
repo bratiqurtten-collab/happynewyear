@@ -1,0 +1,94 @@
+// ===== GANTI BAGIAN INI =====
+const DATA = {
+  untuk: "Kamu",
+  dari: "Aku",
+  pesan: "Selamat tahun baru! Terima kasih sudah bertahan dan berjuang sejauh ini. Semoga 2027 penuh tawa, sehat, dan kabar baik untukmu. ✨"
+};
+// ============================
+const HARAPAN = ["Semoga semua targetmu tercapai 🌟","Semoga sehat selalu 💗","Semoga rezekimu lancar 🍀",
+  "Semoga banyak hari yang bikin kamu senyum 😊","Semoga mimpimu makin dekat 🚀","Semoga hatimu selalu tenang 🌙"];
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cv = $("sky"), c = cv.getContext("2d");
+let parts = [], rockets = [], audio, muted = false, party = false, clock;
+
+function resize(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", resize); resize();
+const stars = Array.from({length:70}, () => [Math.random(), Math.random(), Math.random()*6]);
+const rand = (a,b) => a + Math.random()*(b-a);
+
+function tone(freq, dur, vol, type="sine", end=freq){
+  if(!audio || muted) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = type; o.frequency.setValueAtTime(freq,t); o.frequency.exponentialRampToValueAtTime(end,t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(audio.destination); o.start(); o.stop(t+dur);
+}
+const launch = (x = rand(.15,.85)*cv.width, y = rand(.12,.45)*cv.height) =>
+  rockets.push({x, y: cv.height, ty: y});
+
+function burst(x,y){
+  const hue = rand(0,360), shape = Math.floor(rand(0,3)), n = calm ? 25 : 60;
+  for(let i=0;i<n;i++){
+    const a = i/n*Math.PI*2;
+    let dx = Math.cos(a), dy = Math.sin(a), s = rand(2,5);
+    if(shape===1){ dx = Math.sin(a)**3; dy = -(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16; s = 4; }
+    if(shape===2){ const r = .65+.35*Math.cos(5*a); dx*=r; dy*=r; s = 4.5; }
+    parts.push({x,y,vx:dx*s,vy:dy*s,life:1,col:`hsl(${hue} 100% 72%)`});
+  }
+  tone(160,.5,.15,"triangle",40);
+}
+function confetti(){
+  for(let i=0;i<(calm?30:100);i++)
+    parts.push({x:rand(0,cv.width),y:rand(-200,0),vx:rand(-1,1),vy:rand(1,4),life:2,col:`hsl(${rand(0,360)} 90% 70%)`});
+}
+function frame(t){
+  c.clearRect(0,0,cv.width,cv.height);
+  c.fillStyle = "#fff";
+  for(const [x,y,p] of stars){ c.globalAlpha = calm ? .6 : .5+.5*Math.sin(t/600+p); c.fillRect(x*cv.width,y*cv.height,2,2); }
+  rockets = rockets.filter(r => {
+    r.y -= 10; c.globalAlpha = 1; c.fillRect(r.x,r.y,3,10);
+    if(r.y > r.ty) return true;
+    burst(r.x,r.y); return false;
+  });
+  parts = parts.filter(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += .04; p.vx *= .98; p.vy *= .98; p.life -= .012;
+    c.globalAlpha = Math.max(0,Math.min(1,p.life)); c.fillStyle = p.col; c.fillRect(p.x,p.y,4,4);
+    return p.life > 0;
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function music(){
+  const notes = [523,659,784,659,880,784,659,587]; let i = 0;
+  setInterval(() => tone(notes[i++ % notes.length],.35,.04), 400);
+}
+function show(id){ ["intro","count","party"].forEach(s => $(s).hidden = s !== id); }
+
+function celebrate(){
+  if(party) return;
+  party = true; clearInterval(clock); show("party"); confetti();
+  for(let i=0;i<4;i++) setTimeout(launch, i*300);
+  if(!calm) setInterval(() => !document.hidden && launch(), 1800);
+  $("to").textContent = "Untuk " + DATA.untuk;
+  $("from").textContent = "Dari " + DATA.dari + " 💌";
+  const chars = [...DATA.pesan]; let i = 0;
+  const type = setInterval(() => { $("msg").textContent += chars[i++] || ""; if(i >= chars.length) clearInterval(type); }, 40);
+}
+function tick(){
+  const d = new Date(2027,0,1) - Date.now();
+  if(d <= 0) return celebrate();
+  const s = Math.floor(d/1000);
+  $("timer").textContent = `${Math.floor(s/86400)} hari ${Math.floor(s/3600)%24} jam ${Math.floor(s/60)%60} menit ${s%60} detik`;
+}
+$("open").onclick = () => {
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  $("mute").hidden = false; music(); show("count"); tick();
+  if(!party) clock = setInterval(tick, 1000);
+};
+$("skip").onclick = celebrate;
+$("again").onclick = () => { confetti(); for(let i=0;i<5;i++) setTimeout(launch, i*200); };
+$("jar").onclick = () => $("wish").textContent = HARAPAN[Math.floor(rand(0,HARAPAN.length))];
+$("mute").onclick = () => { muted = !muted; $("mute").textContent = muted ? "🔇" : "🔊"; };
+addEventListener("pointerdown", e => { if(party && !e.target.closest("button")) launch(e.clientX, e.clientY); });

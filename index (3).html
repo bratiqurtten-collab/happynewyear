@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selamat Tahun Baru 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="moon" aria-hidden="true"></div>
+<div class="bunting" aria-hidden="true"></div>
+<button id="mute" hidden>🔊</button>
+
+<main>
+  <section id="intro">
+    <div class="big">🎁</div>
+    <h1>Ada kejutan untukmu</h1>
+    <button id="open">Buka kejutan</button>
+  </section>
+
+  <section id="count" hidden>
+    <div class="big">🕛</div>
+    <h2>Menuju 2027</h2>
+    <p id="timer"></p>
+    <button id="skip">Rayakan sekarang</button>
+  </section>
+
+  <section id="party" hidden>
+    <div class="bunny" aria-hidden="true"><i class="hat"></i><i class="ear l"></i><i class="ear r"></i><i class="face">•ᴗ•</i></div>
+    <h1>Happy New Year<br>2027</h1>
+    <div class="card">
+      <h2 id="to"></h2>
+      <p id="msg"></p>
+      <p id="from"></p>
+    </div>
+    <button id="jar">🫙 Ambil satu harapan</button>
+    <p id="wish" aria-live="polite"></p>
+    <button id="again">Rayakan lagi 🎉</button>
+  </section>
+</main>
+<div class="floaters" aria-hidden="true"><span>🎈</span><span>🏮</span><span>🎊</span><span>🥳</span><span>🎈</span></div>
+<script src="script.js"></script>
+</body>
+</html>
